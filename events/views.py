@@ -13,10 +13,15 @@ from django.shortcuts import render
 from django.views import View
 
 from core import clock
+from core.display import get_field_texts
 from core.exceptions import NotFoundError
 from events import selectors
 from events.forms import EventSearchForm
 from events.models import Event
+
+# The event page shows these in its own layout. Every other public field is listed under them.
+PUBLIC_PAGE_SHOWN_FIELDS = ("title", "description", "venue", "starts_at", "max_seats_per_booking")
+PUBLIC_PAGE_HEADER_FIELDS = (*PUBLIC_PAGE_SHOWN_FIELDS, *Event.ORGANIZER_ONLY_FIELDS)
 
 EVENTS_PER_PAGE = 12
 
@@ -58,6 +63,8 @@ def render_event_detail(
     ]
     context = {
         "event": event,
+        # The header already shows these, and the private fields are never shown here.
+        "details": get_field_texts(event, hidden=PUBLIC_PAGE_HEADER_FIELDS),
         "rows": rows,
         "has_seats": bool(seats),
         "selected_ids": set(selected_ids),

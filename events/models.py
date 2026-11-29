@@ -41,6 +41,14 @@ class Event(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # A field added above reaches the organizer form, the API, the services and the pages by
+    # itself. These two lists are the only other place that may need a change:
+    # SAFETY: set by the services, so the organizer can never type them in.
+    SET_BY_SERVICES = ("organizer", "status")
+    # SAFETY: shown to the organizer only. Every other field is public, so add a private field
+    # here, or customers will see it on the event page and in the public API.
+    ORGANIZER_ONLY_FIELDS = ("organizer", "status", "created_at", "updated_at")
+
     objects = EventQuerySet.as_manager()
 
     class Meta:

@@ -22,8 +22,10 @@
             <h2 class="h5 fw-bold mb-3">Details</h2>
             <dl class="row mb-0">
               <dt class="col-sm-5">Seats</dt><dd class="col-sm-7">{{ event.seat_count }}</dd>
-              <dt class="col-sm-5">Max seats per booking</dt><dd class="col-sm-7">{{ event.max_seats_per_booking }}</dd>
-              <dt class="col-sm-5">Description</dt><dd class="col-sm-7">{{ event.description|default:"-"|linebreaksbr }}</dd>
+              {# Every other field, read from the model, so a new field appears here by itself. #}
+              {% for label, text in details %}
+                <dt class="col-sm-5">{{ label }}</dt><dd class="col-sm-7">{{ text|linebreaksbr }}</dd>
+              {% endfor %}
             </dl>
           </div>
         </div>

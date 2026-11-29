@@ -18,10 +18,22 @@ from django.views import View
 
 from bookings import cancellation
 from core import clock
+from core.display import get_field_texts
 from core.exceptions import DomainError, NotFoundError
 from events import reports, selectors, services
 from events.forms import EventForm, PriceTierFormSet, SeatGridForm, price_tiers_from
 from events.models import Event, EventStatus
+
+# The manage page header shows these. Every other field is listed under Details.
+MANAGE_PAGE_HEADER_FIELDS = (
+    "organizer",
+    "title",
+    "venue",
+    "starts_at",
+    "status",
+    "created_at",
+    "updated_at",
+)
 
 EVENTS_PER_PAGE = 10
 
@@ -77,6 +89,8 @@ class EventManageView(OrganizerRequiredMixin, View):
         event = get_managed_event_or_404(request, event_id)
         context = {
             "event": event,
+            # The page header already shows these.
+            "details": get_field_texts(event, hidden=MANAGE_PAGE_HEADER_FIELDS),
             "can_generate_seats": event.status == EventStatus.DRAFT and event.seat_count == 0,
             "can_publish": event.status == EventStatus.DRAFT and event.seat_count > 0,
             "can_unpublish": event.status == EventStatus.PUBLISHED,

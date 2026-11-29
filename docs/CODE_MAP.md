@@ -38,7 +38,8 @@ Where everything lives and what each part is responsible for.
 | `core/exceptions.py` | `DomainError` and subclasses; `api_exception_handler` (one error envelope for every API error) |
 | `core/openapi.py` | `ErrorResponseSerializer`, `error_responses()` for the Swagger docs |
 | `core/pagination.py` | `StandardPagination` (`?page=` and `?page_size=`, max 100) |
-| `core/forms.py` | `BootstrapFormMixin` (Bootstrap classes on every widget) |
+| `core/forms.py` | `BootstrapFormMixin` (Bootstrap classes on every widget, and the browser's picker on date and date-time fields) |
+| `core/display.py` | `editable_field_names()`, `get_field_label()`, `get_field_texts()`: read a model's own field list for forms, serializers, services and pages |
 | `core/throttling.py` | `page_request_allowed()`: the API's throttle scopes applied to template form posts |
 | `core/context_processors.py` | `booking_settings` (exposes `hold_minutes` to templates) |
 | `core/management/commands/seed_demo.py` | `manage.py seed_demo`: idempotent demo data |
@@ -78,7 +79,7 @@ Where everything lives and what each part is responsible for.
 
 | File | Responsibility |
 |---|---|
-| `events/models.py` | `Event`, `Seat`, `EventStatus`, `EventQuerySet` (`published()`, `upcoming()`) |
+| `events/models.py` | `Event` (with `SET_BY_SERVICES` and `ORGANIZER_ONLY_FIELDS`), `Seat`, `EventStatus`, `EventQuerySet` (`published()`, `upcoming()`) |
 | `events/services.py` | `create_event()`, `update_event()`, `delete_event()`, `generate_seats()`, `publish_event()`, `unpublish_event()`, `PriceTier` |
 | `events/selectors.py` | `list_public_events()`, `get_public_event()`, `list_events_for_manager()`, `get_event_for_manager()`, `list_seats_with_status()`, `SeatStatus` |
 | `events/serializers.py` | Public and organizer event serializers, filters, seat generation input, seat map output, report output |
@@ -91,6 +92,7 @@ Where everything lives and what each part is responsible for.
 | `events/organizer_views.py` | Organizer pages: my events, create, manage, edit, seats, publish/unpublish, cancel, report |
 | `events/admin.py` | Django admin for events and seats |
 | `events/tests/factories.py` | `create_event()`, `create_seats()` helpers for tests |
+| `events/tests/test_new_fields.py` | A new `Event` field reaches the form, the APIs, the services and the pages by itself; private fields stay out of the public API; every foreign key an organizer picks has limited choices |
 | `events/tests/test_organizer_events_api.py` | CRUD, ownership (IDOR), publish rules |
 | `events/tests/test_seat_generation.py` | Seat grid generation, tiers, constraints |
 | `events/tests/test_public_events_api.py` | Public list, filters, pagination, detail, seat map, query counts |

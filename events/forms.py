@@ -4,7 +4,7 @@ from django import forms
 
 from core.forms import BootstrapFormMixin
 from events.models import MAX_SEATS_PER_BOOKING_LIMIT, Event
-from events.services import MAX_ROWS, MAX_SEATS_PER_ROW, PriceTier
+from events.services import EDITABLE_EVENT_FIELDS, MAX_ROWS, MAX_SEATS_PER_ROW, PriceTier
 
 
 class EventSearchForm(BootstrapFormMixin, forms.Form):
@@ -42,7 +42,13 @@ class EventSearchForm(BootstrapFormMixin, forms.Form):
 
 
 class EventForm(BootstrapFormMixin, forms.ModelForm):
-    """Create or edit an event. Times are entered and shown in UTC."""
+    """
+    Create or edit an event. Times are entered and shown in UTC.
+
+    The fields are every Event field except ``Event.SET_BY_SERVICES``, read from the model, so a
+    field added to the model appears here by itself. The two fields declared below keep their
+    own label and limits.
+    """
 
     starts_at = forms.DateTimeField(
         label="Starts at (UTC)",
@@ -58,7 +64,8 @@ class EventForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = Event
-        fields = ("title", "description", "venue", "starts_at", "max_seats_per_booking")
+        # Read from the model: every field except Event.SET_BY_SERVICES.
+        fields = EDITABLE_EVENT_FIELDS
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
 

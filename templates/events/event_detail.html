@@ -14,6 +14,14 @@
         <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ event.venue }}
       </p>
       {% if event.description %}<p class="mt-3 mb-0">{{ event.description|linebreaksbr }}</p>{% endif %}
+      {# The event's other public fields, read from the model, so a new field appears here by itself. #}
+      {% if details %}
+        <dl class="row small mt-3 mb-0">
+          {% for label, text in details %}
+            <dt class="col-sm-4 col-lg-3">{{ label }}</dt><dd class="col-sm-8 col-lg-9">{{ text|linebreaksbr }}</dd>
+          {% endfor %}
+        </dl>
+      {% endif %}
     </div>
   </section>
 

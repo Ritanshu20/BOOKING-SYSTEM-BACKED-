@@ -19,6 +19,7 @@ from django.db.models import Q
 from accounts.models import User
 from bookings.models import Booking, BookingStatus
 from core import clock
+from core.display import editable_field_names
 from core.exceptions import ConflictError, ValidationFailedError
 from events.models import Event, EventStatus, Seat
 
@@ -29,7 +30,8 @@ ROW_LABELS = string.ascii_uppercase
 MAX_ROWS = len(ROW_LABELS)
 MAX_SEATS_PER_ROW = 50
 
-EDITABLE_EVENT_FIELDS = ("title", "description", "venue", "starts_at", "max_seats_per_booking")
+# Every field the organizer may change, read from the model, so a new field needs no change here.
+EDITABLE_EVENT_FIELDS = editable_field_names(Event, Event.SET_BY_SERVICES)
 
 
 @dataclass(frozen=True)

@@ -1,9 +1,18 @@
-"""Request and response shapes for the event and seat APIs."""
+"""
+Request and response shapes for the event and seat APIs.
+
+The event serializers read the Event model's field list. The organizer's serializer leaves out
+only the organizer, and the public ones leave out ``Event.ORGANIZER_ONLY_FIELDS``, so a field
+added to the model reaches the API by itself.
+"""
 
 from rest_framework import serializers
 
 from events.models import MAX_SEATS_PER_BOOKING_LIMIT, Event
 from events.services import MAX_ROWS, MAX_SEATS_PER_ROW, PriceTier
+
+# Every Event field, for the read-only public serializers.
+EVENT_FIELD_NAMES = tuple(field.name for field in Event._meta.concrete_fields)
 
 
 class PublicEventSerializer(serializers.ModelSerializer):
@@ -14,24 +23,17 @@ class PublicEventSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Event
-        fields = (
-            "id",
-            "title",
-            "description",
-            "venue",
-            "starts_at",
-            "max_seats_per_booking",
-            "seat_count",
-            "min_price",
-        )
-        read_only_fields = fields
+        # SAFETY: private fields stay out of the public API.
+        exclude = Event.ORGANIZER_ONLY_FIELDS
+        read_only_fields = EVENT_FIELD_NAMES
 
 
 class PublicEventDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
-        fields = ("id", "title", "description", "venue", "starts_at", "max_seats_per_booking")
-        read_only_fields = fields
+        # SAFETY: private fields stay out of the public API.
+        exclude = Event.ORGANIZER_ONLY_FIELDS
+        read_only_fields = EVENT_FIELD_NAMES
 
 
 class ManagedEventSerializer(serializers.ModelSerializer):
@@ -44,19 +46,10 @@ class ManagedEventSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Event
-        fields = (
-            "id",
-            "title",
-            "description",
-            "venue",
-            "starts_at",
-            "status",
-            "max_seats_per_booking",
-            "seat_count",
-            "created_at",
-            "updated_at",
-        )
-        read_only_fields = ("id", "status", "seat_count", "created_at", "updated_at")
+        # SAFETY: the organizer comes from the logged-in user, never from the request body.
+        exclude = ("organizer",)
+        # SAFETY: the status changes only through publish, unpublish and cancel.
+        read_only_fields = ("status",)
 
 
 class EventFilterSerializer(serializers.Serializer):

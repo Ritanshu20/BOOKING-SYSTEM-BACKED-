@@ -346,3 +346,17 @@ Each entry records what was decided and why, in the order the decisions were mad
   like a seat reuses the same proven pattern: lock, check, change, and a database
   constraint as the last line of defence.
 
+## D37. A new Event field needs only the model and a migration
+
+- **Decision:** `EventForm`, `ManagedEventSerializer`, the public event serializers,
+  `EDITABLE_EVENT_FIELDS` and the event pages read the `Event` model's field list. The model
+  names its exceptions in two tuples: `SET_BY_SERVICES` (never typed in) and
+  `ORGANIZER_ONLY_FIELDS` (never public).
+- **Why:** each field was listed by hand in about seven places. Forgetting one gave a field
+  that saved on the page but not through the API, or never reached the public page.
+- **Risk:** a field is public by default. A private field must be added to
+  `ORGANIZER_ONLY_FIELDS`, which sits next to the fields in the same model, and the tests check
+  that nothing in that list reaches the public API. A new foreign key would list everyone's
+  rows, so a test fails until its choices are limited.
+- **Kept by hand on purpose:** the event list cards and the booking summary, which are short
+  by design.

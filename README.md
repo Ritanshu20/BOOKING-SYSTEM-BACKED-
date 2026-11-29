@@ -102,6 +102,29 @@ erDiagram
 
 Every table, constraint and index: [docs/DATABASE.md](docs/DATABASE.md).
 
+### Adding a field to an event
+
+The organizer form, the organizer and public APIs, `update_event()` and the event pages all
+read the `Event` model's own list of fields. A new field therefore needs only the model and a
+migration:
+
+1. Add the field to `Event` in `events/models.py`. Give it a default, or `blank=True` (and
+   `null=True` for a non-text field), so existing events stay valid.
+2. Run `python manage.py makemigrations` and then `python manage.py migrate`.
+
+The field then appears on the organizer form and the manage page, in the organizer API, and,
+because events are public, in the public API and on the public event page.
+
+| Case | What to do |
+|---|---|
+| A private field that customers must not see | Also add its name to `Event.ORGANIZER_ONLY_FIELDS` in the same model. |
+| A field that the code sets, not the organizer | Also add its name to `Event.SET_BY_SERVICES`, and set it in `events/services.py`. |
+| A new `ForeignKey` the organizer picks | Limit its choices to the organizer's own rows in `EventForm` and `ManagedEventSerializer`, then add its name to `LIMITED_FOREIGN_KEYS` in `events/tests/test_new_fields.py`. The tests fail until you do, because an unlimited list would show everyone's rows. |
+| Showing it on the event list cards or in booking summaries | These are short summaries chosen by hand: edit `templates/events/event_list.html` or `BookingEventSerializer` in `bookings/serializers.py`. |
+
+`events/tests/test_new_fields.py` keeps this true: it fails if a form, a serializer or the
+services go back to a hand-written list of fields, or if a private field reaches the public API.
+
 ## How double booking is prevented
 
 1. **Row locks in a fixed order.** A hold runs `SELECT ... FOR NO KEY UPDATE` on the
